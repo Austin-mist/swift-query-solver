@@ -107,6 +107,45 @@ function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessag
     }
   }
 
+  const mic = useSpeechRecognition({
+    onFinal: async (text) => {
+      if (!text.trim() || loading) return;
+      await sendMessage({ text: text.trim() });
+    },
+    onInterim: (text) => setInput(text),
+  });
+
+  // Auto-speak the latest assistant reply when voice mode is on
+  useEffect(() => {
+    if (!voiceMode) return;
+    if (status === "streaming" || status === "submitted") return;
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant") return;
+    const text = last.parts.map((p) => (p.type === "text" ? (p as { text: string }).text : "")).join("");
+    if (!text || text === lastSpokenRef.current) return;
+    lastSpokenRef.current = text;
+    setSpeaking(true);
+    speak(text.replace(/[#*_`>\[\]()]/g, ""));
+    const id = setInterval(() => {
+      if (typeof window !== "undefined" && !window.speechSynthesis.speaking) {
+        setSpeaking(false);
+        clearInterval(id);
+      }
+    }, 300);
+    return () => clearInterval(id);
+  }, [messages, status, voiceMode]);
+
+  useEffect(() => () => cancelSpeech(), []);
+
+  function toggleVoiceMode() {
+    if (voiceMode) {
+      cancelSpeech();
+      setSpeaking(false);
+      if (mic.listening) mic.stop();
+    }
+    setVoiceMode((v) => !v);
+  }
+
   return (
     <div className="flex h-full flex-col">
       <div ref={scrollRef} className="flex-1 overflow-y-auto">
