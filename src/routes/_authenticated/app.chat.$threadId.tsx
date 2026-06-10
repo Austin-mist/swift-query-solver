@@ -47,6 +47,15 @@ function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessag
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
+  useEffect(() => {
+    const key = `prefill:${threadId}`;
+    const v = sessionStorage.getItem(key);
+    if (v) {
+      setInput(v);
+      sessionStorage.removeItem(key);
+    }
+  }, [threadId]);
+
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
