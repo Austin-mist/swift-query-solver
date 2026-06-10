@@ -46,14 +46,14 @@ function HeroSection() {
         </p>
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
-            to="/"
+            to="/auth"
             className="inline-flex items-center justify-center rounded-md bg-primary px-8 py-3 text-base font-medium text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-primary/30"
           >
             Get Started Free
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
           <Link
-            to="/"
+            to="/auth"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-8 py-3 text-base font-medium text-foreground transition-colors hover:bg-accent"
           >
             View Demo
@@ -177,7 +177,7 @@ function CtaSection() {
         </p>
         <div className="mt-10">
           <Link
-            to="/"
+            to="/auth"
             className="inline-flex items-center justify-center rounded-md bg-background px-8 py-3 text-base font-medium text-primary shadow-lg transition-all hover:bg-background/90"
           >
             Get Started Free
