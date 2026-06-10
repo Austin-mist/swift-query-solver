@@ -175,16 +175,72 @@ function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessag
       </div>
       <div className="border-t border-border bg-card/40">
         <form onSubmit={handleSubmit} className="mx-auto max-w-3xl p-4">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              {isSpeechSynthesisSupported() && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={voiceMode ? "default" : "outline"}
+                  onClick={toggleVoiceMode}
+                  className="h-7 gap-1.5 rounded-full px-3 text-xs"
+                  aria-pressed={voiceMode}
+                  aria-label="Toggle voice mode"
+                >
+                  {voiceMode ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                  Voice mode {voiceMode ? "on" : "off"}
+                </Button>
+              )}
+              {voiceMode && speaking && (
+                <button
+                  type="button"
+                  onClick={() => { cancelSpeech(); setSpeaking(false); }}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Stop speaking
+                </button>
+              )}
+            </div>
+            {mic.listening && (
+              <span className="flex items-center gap-1.5 text-xs text-primary">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                </span>
+                Listening…
+              </span>
+            )}
+          </div>
           <div className="relative rounded-2xl border border-input bg-background shadow-sm focus-within:ring-1 focus-within:ring-ring">
             <Textarea
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask Quick to draft an email, plan a task, summarize notes…"
-              className="min-h-[56px] resize-none border-0 bg-transparent pr-14 shadow-none focus-visible:ring-0"
+              placeholder={mic.listening ? "Listening… speak now" : "Ask Quick, or tap the mic to speak…"}
+              className="min-h-[56px] resize-none border-0 bg-transparent pr-24 shadow-none focus-visible:ring-0"
               rows={2}
             />
+            {mic.supported && (
+              <Button
+                type="button"
+                size="icon"
+                variant={mic.listening ? "default" : "ghost"}
+                onClick={() => {
+                  if (mic.listening) mic.stop();
+                  else {
+                    cancelSpeech();
+                    setSpeaking(false);
+                    mic.start();
+                  }
+                }}
+                disabled={loading}
+                className="absolute bottom-2 right-12 h-9 w-9 rounded-lg"
+                aria-label={mic.listening ? "Stop recording" : "Start voice input"}
+              >
+                {mic.listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </Button>
+            )}
             <Button
               type="submit"
               size="icon"
@@ -196,7 +252,9 @@ function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessag
             </Button>
           </div>
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
-            Quick uses AI. Review outputs before relying on them.
+            {mic.supported
+              ? "Tap the mic to speak. Voice mode reads replies aloud. Review AI outputs before relying on them."
+              : "Voice input isn't supported in this browser. Try Chrome or Edge."}
           </p>
         </form>
       </div>
