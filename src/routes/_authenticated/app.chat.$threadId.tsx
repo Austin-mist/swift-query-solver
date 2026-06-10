@@ -8,10 +8,11 @@ import { useQuery } from "@tanstack/react-query";
 import { getThreadMessages } from "@/lib/threads.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Loader2, Sparkles, Pencil, Check, X, Copy } from "lucide-react";
+import { Send, Loader2, Sparkles, Pencil, Check, X, Copy, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useSpeechRecognition, speak, cancelSpeech, isSpeechSynthesisSupported } from "@/hooks/use-voice";
 
 export const Route = createFileRoute("/_authenticated/app/chat/$threadId")({
   component: ChatPage,
