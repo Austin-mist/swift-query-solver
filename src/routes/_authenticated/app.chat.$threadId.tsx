@@ -8,10 +8,11 @@ import { useQuery } from "@tanstack/react-query";
 import { getThreadMessages } from "@/lib/threads.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Loader2, Sparkles, Pencil, Check, X, Copy } from "lucide-react";
+import { Send, Loader2, Sparkles, Pencil, Check, X, Copy, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useSpeechRecognition, speak, cancelSpeech, isSpeechSynthesisSupported } from "@/hooks/use-voice";
 
 export const Route = createFileRoute("/_authenticated/app/chat/$threadId")({
   component: ChatPage,
@@ -44,6 +45,9 @@ function ChatPage() {
 
 function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessage[] }) {
   const [input, setInput] = useState("");
+  const [voiceMode, setVoiceMode] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const lastSpokenRef = useRef<string>("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -103,6 +107,45 @@ function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessag
     }
   }
 
+  const mic = useSpeechRecognition({
+    onFinal: async (text) => {
+      if (!text.trim() || loading) return;
+      await sendMessage({ text: text.trim() });
+    },
+    onInterim: (text) => setInput(text),
+  });
+
+  // Auto-speak the latest assistant reply when voice mode is on
+  useEffect(() => {
+    if (!voiceMode) return;
+    if (status === "streaming" || status === "submitted") return;
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant") return;
+    const text = last.parts.map((p) => (p.type === "text" ? (p as { text: string }).text : "")).join("");
+    if (!text || text === lastSpokenRef.current) return;
+    lastSpokenRef.current = text;
+    setSpeaking(true);
+    speak(text.replace(/[#*_`>\[\]()]/g, ""));
+    const id = setInterval(() => {
+      if (typeof window !== "undefined" && !window.speechSynthesis.speaking) {
+        setSpeaking(false);
+        clearInterval(id);
+      }
+    }, 300);
+    return () => clearInterval(id);
+  }, [messages, status, voiceMode]);
+
+  useEffect(() => () => cancelSpeech(), []);
+
+  function toggleVoiceMode() {
+    if (voiceMode) {
+      cancelSpeech();
+      setSpeaking(false);
+      if (mic.listening) mic.stop();
+    }
+    setVoiceMode((v) => !v);
+  }
+
   return (
     <div className="flex h-full flex-col">
       <div ref={scrollRef} className="flex-1 overflow-y-auto">
@@ -132,16 +175,72 @@ function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessag
       </div>
       <div className="border-t border-border bg-card/40">
         <form onSubmit={handleSubmit} className="mx-auto max-w-3xl p-4">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              {isSpeechSynthesisSupported() && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={voiceMode ? "default" : "outline"}
+                  onClick={toggleVoiceMode}
+                  className="h-7 gap-1.5 rounded-full px-3 text-xs"
+                  aria-pressed={voiceMode}
+                  aria-label="Toggle voice mode"
+                >
+                  {voiceMode ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                  Voice mode {voiceMode ? "on" : "off"}
+                </Button>
+              )}
+              {voiceMode && speaking && (
+                <button
+                  type="button"
+                  onClick={() => { cancelSpeech(); setSpeaking(false); }}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Stop speaking
+                </button>
+              )}
+            </div>
+            {mic.listening && (
+              <span className="flex items-center gap-1.5 text-xs text-primary">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                </span>
+                Listening…
+              </span>
+            )}
+          </div>
           <div className="relative rounded-2xl border border-input bg-background shadow-sm focus-within:ring-1 focus-within:ring-ring">
             <Textarea
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask Quick to draft an email, plan a task, summarize notes…"
-              className="min-h-[56px] resize-none border-0 bg-transparent pr-14 shadow-none focus-visible:ring-0"
+              placeholder={mic.listening ? "Listening… speak now" : "Ask Quick, or tap the mic to speak…"}
+              className="min-h-[56px] resize-none border-0 bg-transparent pr-24 shadow-none focus-visible:ring-0"
               rows={2}
             />
+            {mic.supported && (
+              <Button
+                type="button"
+                size="icon"
+                variant={mic.listening ? "default" : "ghost"}
+                onClick={() => {
+                  if (mic.listening) mic.stop();
+                  else {
+                    cancelSpeech();
+                    setSpeaking(false);
+                    mic.start();
+                  }
+                }}
+                disabled={loading}
+                className="absolute bottom-2 right-12 h-9 w-9 rounded-lg"
+                aria-label={mic.listening ? "Stop recording" : "Start voice input"}
+              >
+                {mic.listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </Button>
+            )}
             <Button
               type="submit"
               size="icon"
@@ -153,7 +252,9 @@ function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessag
             </Button>
           </div>
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
-            Quick uses AI. Review outputs before relying on them.
+            {mic.supported
+              ? "Tap the mic to speak. Voice mode reads replies aloud. Review AI outputs before relying on them."
+              : "Voice input isn't supported in this browser. Try Chrome or Edge."}
           </p>
         </form>
       </div>
