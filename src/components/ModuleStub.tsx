@@ -23,11 +23,8 @@ export function ModuleStub({
   const start = useMutation({
     mutationFn: (firstPrompt?: string) => createFn({ data: { title: firstPrompt?.slice(0, 60) } }),
     onSuccess: (t, vars) => {
-      navigate({
-        to: "/app/chat/$threadId",
-        params: { threadId: t.id },
-        search: vars ? { q: vars } : undefined,
-      });
+      if (vars) sessionStorage.setItem(`prefill:${t.id}`, vars);
+      navigate({ to: "/app/chat/$threadId", params: { threadId: t.id } });
     },
   });
 
