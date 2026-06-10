@@ -45,6 +45,9 @@ function ChatPage() {
 
 function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessage[] }) {
   const [input, setInput] = useState("");
+  const [voiceMode, setVoiceMode] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const lastSpokenRef = useRef<string>("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
