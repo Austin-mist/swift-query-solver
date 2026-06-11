@@ -130,9 +130,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {showNavbar && <Navbar />}
-      <Outlet />
-      <Toaster />
+      <ThemeProvider>
+        {showNavbar && <Navbar />}
+        <Outlet />
+        <FloatingChatbot />
+        <Toaster />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
