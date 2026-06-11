@@ -23,7 +23,8 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-const modules = [
+type ModuleLink = { to: string; label: string; icon: typeof Mail; exact?: boolean };
+const modules: ModuleLink[] = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/app/email", label: "Smart Email", icon: Mail },
   { to: "/app/meetings", label: "Meetings & Notes", icon: Calendar },
@@ -31,7 +32,7 @@ const modules = [
   { to: "/app/research", label: "Research", icon: Search },
   { to: "/app/documents", label: "Documents", icon: FileText },
   { to: "/app/settings", label: "Settings", icon: Settings },
-] as const;
+];
 
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
