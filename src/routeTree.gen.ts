@@ -16,6 +16,7 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppTasksRouteImport } from './routes/_authenticated/app.tasks'
+import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 import { Route as AuthenticatedAppResearchRouteImport } from './routes/_authenticated/app.research'
 import { Route as AuthenticatedAppMeetingsRouteImport } from './routes/_authenticated/app.meetings'
 import { Route as AuthenticatedAppEmailRouteImport } from './routes/_authenticated/app.email'
@@ -57,6 +58,12 @@ const AuthenticatedAppTasksRoute = AuthenticatedAppTasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppSettingsRoute =
+  AuthenticatedAppSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppResearchRoute =
   AuthenticatedAppResearchRouteImport.update({
     id: '/research',
@@ -102,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/app/email': typeof AuthenticatedAppEmailRoute
   '/app/meetings': typeof AuthenticatedAppMeetingsRoute
   '/app/research': typeof AuthenticatedAppResearchRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/tasks': typeof AuthenticatedAppTasksRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/app/chat/$threadId': typeof AuthenticatedAppChatThreadIdRoute
@@ -115,6 +123,7 @@ export interface FileRoutesByTo {
   '/app/email': typeof AuthenticatedAppEmailRoute
   '/app/meetings': typeof AuthenticatedAppMeetingsRoute
   '/app/research': typeof AuthenticatedAppResearchRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/tasks': typeof AuthenticatedAppTasksRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/app/chat/$threadId': typeof AuthenticatedAppChatThreadIdRoute
@@ -131,6 +140,7 @@ export interface FileRoutesById {
   '/_authenticated/app/email': typeof AuthenticatedAppEmailRoute
   '/_authenticated/app/meetings': typeof AuthenticatedAppMeetingsRoute
   '/_authenticated/app/research': typeof AuthenticatedAppResearchRoute
+  '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/tasks': typeof AuthenticatedAppTasksRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/app/chat/$threadId': typeof AuthenticatedAppChatThreadIdRoute
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/app/email'
     | '/app/meetings'
     | '/app/research'
+    | '/app/settings'
     | '/app/tasks'
     | '/app/'
     | '/app/chat/$threadId'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/app/email'
     | '/app/meetings'
     | '/app/research'
+    | '/app/settings'
     | '/app/tasks'
     | '/app'
     | '/app/chat/$threadId'
@@ -175,6 +187,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/email'
     | '/_authenticated/app/meetings'
     | '/_authenticated/app/research'
+    | '/_authenticated/app/settings'
     | '/_authenticated/app/tasks'
     | '/_authenticated/app/'
     | '/_authenticated/app/chat/$threadId'
@@ -239,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppTasksRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/settings': {
+      id: '/_authenticated/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AuthenticatedAppSettingsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/research': {
       id: '/_authenticated/app/research'
       path: '/research'
@@ -289,6 +309,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppEmailRoute: typeof AuthenticatedAppEmailRoute
   AuthenticatedAppMeetingsRoute: typeof AuthenticatedAppMeetingsRoute
   AuthenticatedAppResearchRoute: typeof AuthenticatedAppResearchRoute
+  AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppTasksRoute: typeof AuthenticatedAppTasksRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
   AuthenticatedAppChatThreadIdRoute: typeof AuthenticatedAppChatThreadIdRoute
@@ -300,6 +321,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppEmailRoute: AuthenticatedAppEmailRoute,
   AuthenticatedAppMeetingsRoute: AuthenticatedAppMeetingsRoute,
   AuthenticatedAppResearchRoute: AuthenticatedAppResearchRoute,
+  AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppTasksRoute: AuthenticatedAppTasksRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
   AuthenticatedAppChatThreadIdRoute: AuthenticatedAppChatThreadIdRoute,
