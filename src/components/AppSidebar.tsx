@@ -23,16 +23,15 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-type ModuleLink = { to: string; label: string; icon: typeof Mail; exact?: boolean };
-const modules: ModuleLink[] = [
+const modules = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { to: "/app/email", label: "Smart Email", icon: Mail },
-  { to: "/app/meetings", label: "Meetings & Notes", icon: Calendar },
-  { to: "/app/tasks", label: "Task Planner", icon: ListChecks },
-  { to: "/app/research", label: "Research", icon: Search },
-  { to: "/app/documents", label: "Documents", icon: FileText },
-  { to: "/app/settings", label: "Settings", icon: Settings },
-];
+  { to: "/app/email", label: "Smart Email", icon: Mail, exact: false },
+  { to: "/app/meetings", label: "Meetings & Notes", icon: Calendar, exact: false },
+  { to: "/app/tasks", label: "Task Planner", icon: ListChecks, exact: false },
+  { to: "/app/research", label: "Research", icon: Search, exact: false },
+  { to: "/app/documents", label: "Documents", icon: FileText, exact: false },
+  { to: "/app/settings", label: "Settings", icon: Settings, exact: false },
+] as const;
 
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
