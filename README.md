@@ -17,13 +17,19 @@
 ## Features
 
 - **AI Chat Assistant** — Streaming multi-turn conversations with markdown support, editable messages, and persistent thread history.
-- **Voice Bot** — Hands-free speech-to-text input and text-to-speech replies for users with language or typing difficulties.
+- **Floating Chatbot** — Always-on assistant button available on every page, with voice input.
+- **Voice Bot** — Continuous hands-free speech-to-text and text-to-speech replies for users with language or typing difficulties.
 - **Email Assistant** — Draft and refine emails in your voice with a "review before sending" reminder.
 - **Meetings** — Summarize notes, extract decisions, and surface action items.
 - **Tasks** — Plan tasks with realistic due dates using structured AI prompts.
 - **Research** — Ask questions and receive cited, structured answers.
 - **Documents** — Upload or paste text for AI feedback and analysis.
-- **Responsive Dashboard** — Sidebar navigation, dark-mode-ready design tokens, and mobile-friendly layout.
+- **Dashboard & Settings** — Modern sidebar workspace with a dashboard overview, settings page (theme, accessibility, voice, account), and a responsible-AI panel.
+- **Dark / Light Mode** — One-click theme toggle in the navbar, sidebar, and Settings; respects system preference on first visit and persists per browser.
+- **SEO-ready** — Per-route titles & meta tags, `public/robots.txt`, and `public/sitemap.xml` so search engines index the marketing site cleanly while the authenticated app is excluded.
+- **Accessible UI** — Semantic landmarks, ARIA labels on icon-only controls, keyboard-friendly focus rings, and high-contrast tokens that work in both themes.
+
+
 
 ## Prerequisites
 
